@@ -67,3 +67,29 @@ def test_formato():
     assert clp(1234567) == "$1.234.567"
     assert millones(4825800) == "$4,8 M"
     assert fecha_larga(date(2026, 11, 26)) == "jueves 26 de noviembre"
+
+
+def test_consultas(cliente, conn):
+    todas = cliente.get("/api/consultas").json()
+    assert sum(todas["conteo"].values()) == conn.execute("select count(*) from consulta").fetchone()[0]
+    perdidas = cliente.get("/api/consultas", params={"estado": "perdida"}).json()
+    assert perdidas["filas"] and all(f["estado"] == "perdida" and f["motivo_perdida"] for f in perdidas["filas"])
+    assert cliente.get("/consultas", params={"estado": "otra"}).status_code == 422
+
+
+def test_detalle_consulta_muestra_conversacion(cliente, conn):
+    cid = conn.execute("select c.id from consulta c where c.canal = 'correo' and c.estado = 'confirmada' limit 1").fetchone()[0]
+    r = cliente.get(f"/consultas/{cid}")
+    assert r.status_code == 200 and "Conversación" in r.text and "Confirmamos la reserva" in r.text
+    assert cliente.get("/consultas/999999").status_code == 404
+
+
+def test_plata_y_panel(cliente):
+    assert "Por cobrar" in cliente.get("/plata").text
+    assert "De consulta a factura" in cliente.get("/panel").text
+    p = cliente.get("/api/panel").json()
+    tasas = {g["grupo"]: g["tasa"] for g in p["conversion"]}
+    assert tasas["Ya fueron clientes"] > tasas["Clientes nuevos"]
+    e = p["embudo"]
+    assert e["consultas"] >= e["cotizadas"] >= e["confirmadas"] >= e["facturadas"]
+    assert len(p["ingresos"]) == 12
