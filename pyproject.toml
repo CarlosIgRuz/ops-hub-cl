@@ -14,3 +14,6 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = ["src", "tests"]
 markers = ["db: necesita PostgreSQL (DATABASE_URL)"]
+
+[tool.setuptools.package-data]
+opshub = ["app/templates/*.html", "app/static/*"]

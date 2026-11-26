@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Calendario{% endblock %}
+{% block contenido %}
+<header class="cabeza fila">
+  <div>
+    <small>{{ c.fechas[0] | fecha_corta }} al {{ c.fechas[-1] | fecha_corta }} {{ c.fechas[-1].year }}</small>
+    <h1>Calendario</h1>
+  </div>
+  <div class="botones">
+    <a class="boton" href="/calendario?desde={{ nav.antes }}&dias={{ nav.dias }}">‹ Antes</a>
+    <a class="boton" href="/calendario?dias={{ nav.dias }}">Hoy</a>
+    <a class="boton" href="/calendario?desde={{ nav.despues }}&dias={{ nav.dias }}">Después ›</a>
+  </div>
+</header>
+<ul class="leyenda">
+  <li><i class="ocupada"></i>Ocupada</li><li><i class="reservada"></i>Reservada</li><li><i class="libre"></i>Libre</li>
+</ul>
+<section class="tarjeta">
+  <div class="desliza">
+    <table class="grilla">
+      <thead>
+        <tr><th></th>{% for f in c.fechas %}<th class="{{ 'hoy' if f == hoy }}{{ ' finde' if f.weekday() >= 5 }}">{{ f | dia_corto }}<br>{{ f.day }}</th>{% endfor %}</tr>
+      </thead>
+      <tbody>
+        {% set ns = namespace(casa='') %}
+        {% for p in c.piezas %}
+          {% if p.propiedad != ns.casa %}{% set ns.casa = p.propiedad %}
+            <tr class="casa"><th colspan="{{ c.fechas | length + 1 }}">{{ p.propiedad }}</th></tr>
+          {% endif %}
+          <tr>
+            <th>{{ p.codigo }}<small>{{ p.camas }}c</small></th>
+            {% for n in p.noches %}
+              <td><i class="{{ n.estado }}" {% if n.cliente %}title="{{ n.cliente }} · {{ n.personas }} pers."{% endif %}></i></td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+        <tr class="total"><th>Ocupación</th>{% for o in c.ocupacion %}<td>{{ o | pct }}</td>{% endfor %}</tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="nota">Pasa el cursor (o mantén el dedo) sobre un cuadro para ver quién ocupa la pieza. Ocupación = camas usadas sobre camas totales.</p>
+</section>
+{% endblock %}

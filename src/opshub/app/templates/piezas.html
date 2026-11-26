@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Piezas{% endblock %}
+{% block contenido %}
+{% set libres = casas | map(attribute='piezas') | sum(start=[]) | selectattr('estado', 'equalto', 'libre') | list %}
+<header class="cabeza">
+  <small>{{ fecha | fecha_larga | capitalize }} · {{ libres | length }} pieza{{ 's' if libres | length != 1 }} libre{{ 's' if libres | length != 1 }}</small>
+  <h1>Piezas</h1>
+</header>
+<ul class="leyenda">
+  <li><i class="ocupada"></i>Ocupada</li><li><i class="sale"></i>Sale hoy o mañana</li><li><i class="libre"></i>Libre</li>
+</ul>
+<div class="casas">
+  {% for casa in casas %}
+  <section class="tarjeta">
+    <div class="fila"><h2>{{ casa.nombre }}</h2><span class="nota">{{ casa.ocupadas }}/{{ casa.camas }} camas</span></div>
+    <div class="piezas">
+      {% for p in casa.piezas %}
+      <div class="pieza {{ p.estado }}">
+        <b>{{ p.codigo }}</b>
+        {% if p.estado == 'libre' %}
+          <span>Libre · {{ p.camas }} cama{{ 's' if p.camas > 1 }}{{ ' · baño' if p.bano_privado }}</span>
+          {% if p.proxima_llegada %}<small>Reservada desde el {{ p.proxima_llegada | fecha_corta }}</small>{% endif %}
+        {% else %}
+          <span>{{ p.cliente }}</span>
+          <small>{{ p.personas }}/{{ p.camas }} · hasta el {{ p.salida | fecha_corta }}</small>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

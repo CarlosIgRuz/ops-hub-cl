@@ -1,0 +1,13 @@
+{
+  "name": "Ops Hub",
+  "short_name": "Ops Hub",
+  "description": "Piezas, reservas y consultas en un solo lugar",
+  "lang": "es-CL",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#eef1ef",
+  "theme_color": "#0e5a4c",
+  "icons": [
+    { "src": "/static/icono.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
