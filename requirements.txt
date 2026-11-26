@@ -1,0 +1,5 @@
+numpy>=2.0
+psycopg[binary]>=3.2
+pytest>=8.3
+# Fases siguientes (se activan a medida que se usan):
+# fastapi  uvicorn  pydantic  msgraph-sdk  dbt-postgres  openai-whisper

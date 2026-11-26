@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ops-hub-cl"
+version = "0.1.0"
+description = "Centro de operaciones para un negocio de arriendo de piezas: reservas, ocupación, correo y WhatsApp unificados"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "tests"]
+markers = ["db: necesita PostgreSQL (DATABASE_URL)"]
