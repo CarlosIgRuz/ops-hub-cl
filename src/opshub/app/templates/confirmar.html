@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<header class="cabeza">
+  <small><a href="/">‹ Hoy</a></small>
+  <h1>{{ titulo }}</h1>
+</header>
+<form class="tarjeta confirmar" method="post" action="/reservas/{{ r.id }}/{{ accion }}">
+  <div class="datos">
+    <span>Cliente</span><b>{{ r.cliente }}</b>
+    <span>Pieza{{ 's' if ',' in r.piezas }}</span><b>{{ r.piezas }}</b>
+    <span>Personas</span><b>{{ r.personas }}</b>
+    <span>Estadía</span><b>{{ r.llegada | fecha_corta }} al {{ r.salida | fecha_corta }} ({{ (r.salida - r.llegada).days }} noches)</b>
+    <span>Estado</span><b>{{ r.estado | replace('_', ' ') }}</b>
+  </div>
+  {% set permitidos = {'llegada': ['confirmada'], 'salida': ['en_curso'], 'extension': ['confirmada', 'en_curso']} %}
+  {% if r.estado not in permitidos[accion] %}
+    <p class="error" role="alert">Esta reserva está {{ r.estado | replace('_', ' ') }}: no se puede {{ titulo | lower }}.</p>
+    <div class="botones-form"><a class="boton" href="/">Volver</a></div>
+  {% else %}
+  {% if accion == 'extension' %}
+    <label for="dia">Nueva fecha de salida</label>
+    <input id="dia" name="dia" type="date" required min="{{ r.salida | sumar_dias(1) }}" value="{{ r.salida | sumar_dias(7) }}">
+    <p class="nota">Se mantienen las mismas piezas. Si alguna ya está reservada esas noches, no se podrá extender.</p>
+  {% else %}
+    <label for="dia">Fecha</label>
+    <input id="dia" name="dia" type="date" required value="{{ hoy }}">
+    {% if accion == 'salida' %}<p class="nota">Si salen antes de lo previsto, las noches que no usaron quedan libres.</p>{% endif %}
+  {% endif %}
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <div class="botones-form">
+    <a class="boton" href="/">Cancelar</a>
+    <button class="boton primario" type="submit">{{ titulo }}</button>
+  </div>
+  {% endif %}
+</form>
+{% endblock %}

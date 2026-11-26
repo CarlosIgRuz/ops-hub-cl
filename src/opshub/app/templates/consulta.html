@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block titulo %}Consulta {{ c.id }}{% endblock %}
+{% block contenido %}
+{% set nombres = {'nueva': 'Nueva', 'cotizada': 'Cotizada', 'confirmada': 'Confirmada', 'perdida': 'Perdida'} %}
+<header class="cabeza">
+  <small><a href="/consultas">‹ Consultas</a> · {{ c.canal | etiqueta('canal') }} · {{ c.recibida_en.date() | fecha_corta }}</small>
+  <h1>{{ c.cliente }}</h1>
+</header>
+<div class="columnas">
+  <section class="tarjeta">
+    <div class="fila"><h2>Lo que pide</h2><span class="estado {{ c.estado }}">{{ nombres[c.estado] }}{{ ' · ' ~ (c.motivo_perdida | etiqueta('motivo')) if c.motivo_perdida }}</span></div>
+    <div class="datos">
+      <span>Personas</span><b>{{ c.personas }}</b>
+      <span>Llegada</span><b>{{ c.llegada | fecha_larga }}</b>
+      <span>Noches</span><b>{{ c.noches }}</b>
+      <span>Servicio</span><b>{{ c.servicio | etiqueta('servicio') }}</b>
+      <span>Contacto</span><b>{{ c.contacto }}</b>
+      {% if c.email %}<span>Correo</span><b>{{ c.email }}</b>{% endif %}
+      <span>Teléfono</span><b>{{ c.telefono }}</b>
+    </div>
+  </section>
+  {% if c.total_neto %}
+  <section class="tarjeta">
+    <h2>Cotización</h2>
+    <div class="datos">
+      <span>Pieza compartida</span><b>{{ c.precio_compartida | clp }} por persona/noche</b>
+      <span>Pieza individual</span><b>{{ c.precio_individual | clp }} por persona/noche</b>
+      {% if c.descuento_pct %}<span>Descuento</span><b>{{ c.descuento_pct }}%</b>{% endif %}
+      <span>Total neto</span><b>{{ c.total_neto | clp }}</b>
+    </div>
+    {% if c.reserva_id %}<p class="nota">Se convirtió en la reserva N.º {{ c.reserva_id }}.</p>{% endif %}
+  </section>
+  {% endif %}
+</div>
+<section class="tarjeta">
+  <h2>Conversación</h2>
+  {% for m in c.mensajes %}
+    <div class="mensaje {{ 'entrante' if m.entrante else 'saliente' }}">
+      {% if m.asunto %}<b>{{ m.asunto }}</b>{% endif %}
+      <p>{{ m.cuerpo }}</p>
+      <small>{{ 'Cliente' if m.entrante else 'Negocio' }} · {{ m.enviado_en.date() | fecha_corta }} {{ m.enviado_en.strftime('%H:%M') }}</small>
+    </div>
+  {% else %}
+    <p class="vacio">{{ 'Consulta por teléfono: no hay mensajes escritos.' if c.canal == 'telefono' else 'Sin mensajes.' }}</p>
+  {% endfor %}
+</section>
+{% endblock %}

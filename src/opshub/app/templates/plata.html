@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Plata{% endblock %}
+{% block contenido %}
+{% set mes = p.por_mes[-1] %}
+<header class="cabeza">
+  <small>{{ hoy | fecha_larga | capitalize }}</small>
+  <h1>Plata</h1>
+</header>
+<section class="cifras dos">
+  <div class="cifra"><b>{{ mes.neto | millones }}</b><span>facturado neto este mes ({{ mes.facturas }} factura{{ 's' if mes.facturas != 1 }})</span></div>
+  <div class="cifra"><b>{{ p.total_por_cobrar | millones }}</b><span>por cobrar, con IVA ({{ p.por_cobrar | length }} factura{{ 's' if p.por_cobrar | length != 1 }})</span></div>
+</section>
+<section class="tarjeta">
+  <h2>Facturado por mes</h2>
+  <p class="nota">Últimos 12 meses, neto. El mes en curso va destacado y todavía no termina.</p>
+  {{ grafico }}
+</section>
+<section class="tarjeta">
+  <h2>Por cobrar</h2>
+  {% for f in p.por_cobrar %}
+    <div class="fila"><div><b>{{ f.cliente }}</b><span>Factura {{ f.numero }} · {{ f.emitida_en | fecha_corta }} · hace {{ f.dias }} día{{ 's' if f.dias != 1 }}</span></div>
+      <div class="derecha"><b>{{ f.total | clp }}</b>{% if f.dias > 30 %}<br><span class="pastilla mala">Vencida</span>{% endif %}</div></div>
+  {% else %}
+    <p class="vacio">No hay facturas por cobrar.</p>
+  {% endfor %}
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titulo %}Panel{% endblock %}
+{% macro cambio(a, b, formato='pct') -%}
+  {%- if b and a is not none -%}
+    {%- set v = (a - b) / b -%}
+    <em class="{{ 'sube' if v >= 0 else 'baja' }}">{{ '+' if v >= 0 else '−' }}{{ (v | abs * 100) | round | int }}% vs. mismo día del mes anterior</em>
+  {%- else -%}<em class="nota">sin dato del mes anterior</em>{%- endif -%}
+{%- endmacro %}
+{% block contenido %}
+{% set a, b = d.actual, d.anterior %}
+<header class="cabeza">
+  <small>Mes en curso hasta el {{ d.fecha | fecha_larga }}</small>
+  <h1>Panel</h1>
+</header>
+<section class="kpis">
+  <div class="kpi"><span>Facturado neto</span><b>{{ a.facturado | millones }}</b>{{ cambio(a.facturado, b.facturado) }}</div>
+  <div class="kpi"><span>Ocupación (camas-noche)</span><b>{{ a.ocupacion | pct }}</b>
+    {% if b.ocupacion %}{% set dp = ((a.ocupacion - b.ocupacion) * 100) | round | int %}<em class="{{ 'sube' if dp >= 0 else 'baja' }}">{{ '+' if dp >= 0 else '−' }}{{ dp | abs }} pts vs. mes anterior</em>{% endif %}</div>
+  <div class="kpi"><span>Tarifa promedio persona/noche</span><b>{{ a.tarifa | clp if a.tarifa else '—' }}</b>{{ cambio(a.tarifa, b.tarifa) }}</div>
+  {% for g in d.conversion %}
+  <div class="kpi"><span>Cierre de consultas · {{ g.grupo | lower }}</span><b>{{ g.tasa | pct }}</b><em class="nota">{{ g.consultas }} consultas en 12 meses</em></div>
+  {% endfor %}
+</section>
+<section class="tarjeta">
+  <h2>Facturado por mes</h2>
+  <p class="nota">Últimos 12 meses, neto. El mes en curso va destacado y todavía no termina.</p>
+  <div class="grafico-ancho">{{ grafico }}</div>
+</section>
+<div class="columnas">
+  <section class="tarjeta">
+    <h2>De consulta a factura</h2>
+    <p class="nota">Consultas de los últimos 90 días.</p>
+    {% set e = d.embudo %}
+    {% for nombre, v in [('Consultas', e.consultas), ('Cotizadas', e.cotizadas), ('Confirmadas', e.confirmadas), ('Facturadas', e.facturadas)] %}
+      <div class="paso"><span>{{ nombre }}</span><div class="barra"><i style="width: {{ (100 * v / (e.consultas or 1)) | round | int }}%"></i></div><b>{{ v }}</b></div>
+    {% endfor %}
+  </section>
+  <section class="tarjeta">
+    <h2>Por qué se pierden</h2>
+    <p class="nota">Consultas perdidas en los últimos 12 meses.</p>
+    {% set total = d.perdidas | sum(attribute='n') %}
+    {% for m in d.perdidas %}
+      <div class="paso"><span>{{ m.motivo | etiqueta('motivo') }}</span><div class="barra"><i class="ambar" style="width: {{ (100 * m.n / (total or 1)) | round | int }}%"></i></div><b>{{ m.n }}</b></div>
+    {% endfor %}
+  </section>
+  <section class="tarjeta">
+    <h2>Clientes principales</h2>
+    <p class="nota">Facturado neto en los últimos 12 meses.</p>
+    {% for cl in d.clientes %}
+      <div class="fila"><div><b>{{ cl.cliente }}</b><span>{{ cl.facturas }} factura{{ 's' if cl.facturas != 1 }}</span></div><b>{{ cl.neto | millones }}</b></div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

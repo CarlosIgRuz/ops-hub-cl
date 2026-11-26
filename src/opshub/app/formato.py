@@ -1,7 +1,7 @@
 """Filtros de Jinja para mostrar montos y fechas a la chilena."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 DIAS_CORTOS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
@@ -37,6 +37,20 @@ def pct(x) -> str:
     return f"{round((x or 0) * 100)}%"
 
 
+def sumar_dias(d: date, n: int) -> date:
+    return d + timedelta(days=n)
+
+
+SERVICIOS = {"solo_alojamiento": "Solo alojamiento", "alojamiento_desayuno": "Con desayuno",
+             "media_pension": "Desayuno y cena"}
+CANALES = {"correo": "Correo", "whatsapp": "WhatsApp", "telefono": "Teléfono"}
+MOTIVOS = {"sin_cupo": "Sin cupo", "precio": "Precio", "sin_respuesta": "No respondió", "otro": "Otro"}
+
+
+def etiqueta(valor: str | None, tabla: str) -> str:
+    return {"servicio": SERVICIOS, "canal": CANALES, "motivo": MOTIVOS}[tabla].get(valor or "", valor or "")
+
+
 def registrar_filtros(env) -> None:
     env.filters.update(clp=clp, millones=millones, fecha_larga=fecha_larga, fecha_corta=fecha_corta,
-                       dia_corto=dia_corto, pct=pct)
+                       dia_corto=dia_corto, pct=pct, sumar_dias=sumar_dias, etiqueta=etiqueta)

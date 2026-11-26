@@ -15,24 +15,26 @@
 </section>
 
 {% if d.consultas.nuevas %}
-<div class="alerta">
+<a class="alerta" href="/consultas?estado=nueva">
   <b>{{ d.consultas.nuevas }} consulta{{ 's' if d.consultas.nuevas > 1 }} sin responder</b>
   <span>y {{ d.consultas.cotizadas }} cotizada{{ 's' if d.consultas.cotizadas != 1 }} esperando respuesta del cliente</span>
-</div>
+</a>
 {% endif %}
 
 <div class="columnas">
   <section class="tarjeta">
     <h2>Llegan hoy</h2>
     {% for r in d.llegadas %}
-      <div class="fila"><div><b>{{ r.cliente }}</b><span>{{ r.personas }} pers. · pieza {{ r.piezas }} · hasta el {{ r.salida | fecha_corta }}</span></div></div>
+      <div class="fila"><div><b>{{ r.cliente }}</b><span>{{ r.personas }} pers. · pieza {{ r.piezas }} · hasta el {{ r.salida | fecha_corta }}</span></div>
+        {% if r.estado == 'confirmada' %}<a class="boton chico" href="/reservas/{{ r.id }}/llegada">Llegó</a>{% else %}<span class="pastilla ok">Registrada</span>{% endif %}</div>
     {% else %}<p class="vacio">Nadie llega hoy.</p>{% endfor %}
   </section>
 
   <section class="tarjeta">
     <h2>Se van hoy</h2>
     {% for r in d.salidas %}
-      <div class="fila"><div><b>{{ r.cliente }}</b><span>{{ r.personas }} pers. · pieza {{ r.piezas }}</span></div></div>
+      <div class="fila"><div><b>{{ r.cliente }}</b><span>{{ r.personas }} pers. · pieza {{ r.piezas }}</span></div>
+        {% if r.estado == 'en_curso' %}<a class="boton chico" href="/reservas/{{ r.id }}/salida">Salió</a>{% else %}<span class="pastilla ok">Registrada</span>{% endif %}</div>
     {% else %}<p class="vacio">Nadie sale hoy.</p>{% endfor %}
   </section>
 
@@ -40,7 +42,8 @@
     <h2>Se liberan esta semana</h2>
     {% for r in d.se_liberan %}
       <div class="fila"><div><b>Pieza {{ r.piezas }}</b><span>{{ r.cliente }} · {{ r.personas }} pers.</span></div>
-        <span class="pastilla {{ 'aviso' if (r.salida - d.fecha).days <= 1 else 'neutra' }}">{{ r.salida | dia_corto }} {{ r.salida.day }}</span></div>
+        <div class="acciones"><span class="pastilla {{ 'aviso' if (r.salida - d.fecha).days <= 1 else 'neutra' }}">{{ r.salida | dia_corto }} {{ r.salida.day }}</span>
+          <a class="enlace" href="/reservas/{{ r.id }}/extension">Extender</a></div></div>
     {% else %}<p class="vacio">No se libera ninguna pieza en los próximos 7 días.</p>{% endfor %}
   </section>
 

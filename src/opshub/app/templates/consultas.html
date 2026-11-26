@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Consultas{% endblock %}
+{% block contenido %}
+<header class="cabeza">
+  <small>Correo, WhatsApp y teléfono en un solo lugar</small>
+  <h1>Consultas</h1>
+</header>
+{% set nombres = {'nueva': 'Nuevas', 'cotizada': 'Cotizadas', 'confirmada': 'Confirmadas', 'perdida': 'Perdidas'} %}
+<nav class="filtros" aria-label="Filtrar por estado">
+  <a href="/consultas" {% if not c.estado %}aria-current="page"{% endif %}>Todas</a>
+  {% for e, n in c.conteo.items() %}
+    <a href="/consultas?estado={{ e }}" {% if c.estado == e %}aria-current="page"{% endif %}>{{ nombres[e] }} <span>{{ n }}</span></a>
+  {% endfor %}
+</nav>
+<section class="lista">
+  {% for q in c.filas %}
+  <a class="tarjeta consulta" href="/consultas/{{ q.id }}">
+    <div class="fila"><span class="canal {{ q.canal }}">{{ q.canal | etiqueta('canal') }}</span>
+      <span class="estado {{ q.estado }}">{{ nombres[q.estado][:-1] }}{{ ' · ' ~ (q.motivo_perdida | etiqueta('motivo')) if q.motivo_perdida }}</span></div>
+    <div class="fila"><div><b>{{ q.cliente }}</b>
+      <span>{{ q.personas }} pers. · {{ q.noches }} noche{{ 's' if q.noches != 1 }} desde el {{ q.llegada | fecha_corta }} · {{ q.servicio | etiqueta('servicio') }}</span></div>
+      <span class="nota derecha">{{ q.recibida_en.date() | fecha_corta }}{% if q.total_neto %}<br>{{ q.total_neto | clp }}{% endif %}</span></div>
+  </a>
+  {% else %}
+  <p class="vacio">No hay consultas en este estado.</p>
+  {% endfor %}
+</section>
+{% if c.filas | length == 60 %}<p class="nota">Se muestran las 60 más recientes.</p>{% endif %}
+{% endblock %}
