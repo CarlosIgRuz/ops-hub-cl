@@ -54,7 +54,7 @@ pytest -q
 |---|---|
 | `db/migrations/` | esquema SQL versionado |
 | `src/opshub/sintetico/` | simulador del negocio y su calibración |
-| `src/opshub/app/` | app web (FastAPI + plantillas, PWA): Hoy, Piezas, Calendario y API JSON |
+| `src/opshub/app/` | app web (FastAPI + plantillas, PWA): Hoy, Piezas, Consultas, Plata, Calendario, Panel, acciones con confirmación y API JSON |
 | `src/opshub/db.py` | conexión, migraciones y carga |
 | `tests/` | tests de integridad y de calibración |
 | `docs/` | roadmap y diseño |

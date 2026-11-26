@@ -15,9 +15,9 @@ El diseño visual de referencia (vista celular, computador y bot de WhatsApp) es
 proyecto; se llevará a la app en F2.
 
 ## Siguiente tarea
-F2, segunda parte: pantallas Consultas (bandeja con estado del embudo) y Plata (facturado, por cobrar), y el
-Panel de KPIs para computador. Luego, primeras acciones con escritura (marcar llegada/salida) con
-confirmación, que reutilizará el bot de WhatsApp en F3.
+Cerrar F2: desplegar una demo pública (app + PostgreSQL) para poder enlazarla desde el README. Después, F3:
+webhook de WhatsApp con el número de prueba de Meta, reutilizando `app/acciones.py` para que el bot registre
+llegadas, salidas y extensiones con confirmación.
 
 ## Bitácora
 - **2026-11-26** · Repo creado. Esquema 001 (propiedades, piezas, empresas, contactos, mensajes, consultas,
@@ -29,3 +29,9 @@ confirmación, que reutilizará el bot de WhatsApp en F3.
   Hoy, Piezas y Calendario (pieza × noche), API JSON equivalente (`/api/hoy`, `/api/piezas`,
   `/api/calendario`) e instalable como PWA (manifest + service worker red-primero). Diseño móvil primero con
   barra inferior; en pantallas anchas pasa a barra lateral. 7 tests nuevos de la app contra la base (27 en total).
+- **2026-11-26** · F2 (segunda parte): pantallas Consultas (bandeja por estado y detalle con la conversación),
+  Plata (facturado por mes y por cobrar) y Panel de KPIs para computador (facturado, ocupación y tarifa vs. el
+  mes anterior al mismo día, cierre de consultas de clientes nuevos y recurrentes, embudo de 90 días, motivos
+  de pérdida, clientes principales). Primeras acciones con escritura: registrar llegada, registrar salida
+  (libera las noches no usadas) y extender estadía, con pantalla de confirmación, API JSON y tabla `registro`
+  (migración 002). Gráfico de barras en SVG generado en el servidor. 37 tests.
