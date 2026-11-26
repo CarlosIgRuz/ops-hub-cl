@@ -316,7 +316,8 @@ class Simulador:
                   asignacion, precios, descuento, confirmada_en) -> None:
         rid = self._id("reserva")
         salida = llegada + timedelta(days=noches)
-        estado = "confirmada" if llegada > self.hoy else ("finalizada" if salida <= self.hoy else "en_curso")
+        # Al corte, quien llega hoy todavía no registra su llegada y quien sale hoy todavía no registra su salida.
+        estado = "confirmada" if llegada >= self.hoy else ("finalizada" if salida < self.hoy else "en_curso")
         self.m.agregar("reserva", id=rid, consulta_id=consulta_id, cotizacion_id=cotizacion_id,
                        empresa_id=empresa["id"] if empresa else None, contacto_id=contacto["id"], llegada=llegada,
                        salida=salida, personas=personas, servicio=servicio, estado=estado)
