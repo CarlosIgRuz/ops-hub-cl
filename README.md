@@ -45,6 +45,7 @@ export DATABASE_URL=postgresql://postgres:postgres@localhost:5432/opshub
 python -m opshub.db migrar                    # crea el esquema
 python -m opshub.sintetico --semilla 42       # genera y carga 2023-01 a 2026-11
 python -m opshub.sintetico.validacion         # compara el mundo generado con lo observado
+uvicorn opshub.app.main:app --reload            # app en http://localhost:8000
 pytest -q
 ```
 
@@ -53,6 +54,7 @@ pytest -q
 |---|---|
 | `db/migrations/` | esquema SQL versionado |
 | `src/opshub/sintetico/` | simulador del negocio y su calibración |
+| `src/opshub/app/` | app web (FastAPI + plantillas, PWA): Hoy, Piezas, Calendario y API JSON |
 | `src/opshub/db.py` | conexión, migraciones y carga |
 | `tests/` | tests de integridad y de calibración |
 | `docs/` | roadmap y diseño |

@@ -4,7 +4,7 @@
 | Fase | Contenido | Estado |
 |---|---|---|
 | F1 | Esquema PostgreSQL + generador de datos sintéticos calibrado | ✅ hecho |
-| F2 | App web (PWA): piezas y reservas, vista celular y computador, dashboards básicos | siguiente |
+| F2 | App web (PWA): piezas y reservas, vista celular y computador, dashboards básicos | en curso |
 | F3 | Webhook de WhatsApp (número de prueba de Meta) + bot de registro por voz con confirmación | |
 | F4 | Ingesta de correo con Microsoft Graph desde una cuenta Outlook de prueba | |
 | F5 | Agente de triage de consultas + evaluaciones (incluye audios de prueba del bot) | |
@@ -15,8 +15,9 @@ El diseño visual de referencia (vista celular, computador y bot de WhatsApp) es
 proyecto; se llevará a la app en F2.
 
 ## Siguiente tarea
-F2: elegir stack de la app (propuesta: FastAPI + plantillas/HTMX o React, servida como PWA) y construir la
-vista "Hoy" y "Piezas" sobre la base sintética.
+F2, segunda parte: pantallas Consultas (bandeja con estado del embudo) y Plata (facturado, por cobrar), y el
+Panel de KPIs para computador. Luego, primeras acciones con escritura (marcar llegada/salida) con
+confirmación, que reutilizará el bot de WhatsApp en F3.
 
 ## Bitácora
 - **2026-11-26** · Repo creado. Esquema 001 (propiedades, piezas, empresas, contactos, mensajes, consultas,
@@ -24,3 +25,7 @@ vista "Hoy" y "Piezas" sobre la base sintética.
   con semilla: ~560 consultas, ~320 reservas, ~500 facturas por corrida. Tests de calibración (3 semillas) y de
   reglas en la base: 20 pasan. Dos bugs atrapados por la base y los tests (redondeo del IVA y noches perdidas
   por el cambio de horario).
+- **2026-11-26** · F2 (primera parte): app FastAPI con plantillas Jinja, sin framework de frontend. Pantallas
+  Hoy, Piezas y Calendario (pieza × noche), API JSON equivalente (`/api/hoy`, `/api/piezas`,
+  `/api/calendario`) e instalable como PWA (manifest + service worker red-primero). Diseño móvil primero con
+  barra inferior; en pantallas anchas pasa a barra lateral. 7 tests nuevos de la app contra la base (27 en total).
